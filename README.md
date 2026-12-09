@@ -28,7 +28,7 @@ Allowlist entries match case-insensitively. Regexes use full-address matching, e
 
 ## Security model
 
-This server is send-only: it cannot read mail or access mailboxes. From is fixed; every To/Cc/Bcc address is filtered server-side. Any refusal blocks the complete message (never partial sends). Never give the relay password to an agent.
+This server is send-only: it cannot read mail or access mailboxes. The envelope sender is always `SMTP_USERNAME` (the authenticated mailbox); `SMTP_FROM` sets the From header and may be an alias of that mailbox. Every To/Cc/Bcc address is filtered server-side. Any refusal blocks the complete message (never partial sends). Never give the relay password to an agent.
 
 ## Run
 

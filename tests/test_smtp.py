@@ -10,9 +10,9 @@ from smtp_mcp.logic import send_email
 from smtp_mcp.server import create_app
 
 ENV = {
-    "SMTP_USERNAME": "user@example.com",
+    "SMTP_USERNAME": "bot@example.com",
     "SMTP_PASSWORD": "s3cret",
-    "SMTP_FROM": "fixed@example.com",
+    "SMTP_FROM": "agents@example.com",
     "RECIPIENT_ALLOWLIST": json.dumps(["allowed@example.com", r"re:.*@mirceanton\.com"]),
 }
 
@@ -67,8 +67,9 @@ def test_send_envelope_headers_and_utf8():
         "other@mirceanton.com",
         "blind@mirceanton.com",
     ]
+    assert fake.calls[-2][1]["from_addr"] == "bot@example.com"
     assert "blind@mirceanton.com" not in str(fake.message)
-    assert fake.message["From"] == "Trusted Sender <fixed@example.com>"
+    assert fake.message["From"] == "Trusted Sender <agents@example.com>"
     assert fake.message["To"] == "allowed@example.com"
     assert fake.message["Cc"] == "other@mirceanton.com"
     assert str(fake.message["Subject"]) == "héllo"

@@ -83,7 +83,9 @@ def send_email(
             client.starttls(context=ssl.create_default_context())
             client.ehlo()
         client.login(settings.smtp_username, settings.smtp_password)
-        client.send_message(message, from_addr=settings.smtp_from, to_addrs=all_addresses)
+        # Relays like Migadu require MAIL FROM to match the authenticated user;
+        # the From header may still use an alias.
+        client.send_message(message, from_addr=settings.smtp_username, to_addrs=all_addresses)
         with contextlib.suppress(Exception):
             client.quit()
     except (smtplib.SMTPException, OSError) as exc:
