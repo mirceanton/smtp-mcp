@@ -75,6 +75,35 @@ def test_send_envelope_headers_and_utf8():
     assert fake.message.get_content().strip() == "café"
 
 
+def test_subject_line_break_rejected_before_connection():
+    with pytest.raises(ToolError, match="subject must not contain line breaks"):
+        send_email(
+            settings(),
+            ["allowed@example.com"],
+            "hi\r\nBcc: evil@x.com",
+            "body",
+            smtp_factory=lambda *a, **k: pytest.fail("connected"),
+        )
+
+
+def test_quit_failure_after_send_is_still_success():
+    class QuitFailure(FakeSMTP):
+        def quit(self):
+            self.calls.append(("quit",))
+            raise smtplib.SMTPServerDisconnected("connection closed after delivery")
+
+    fake = QuitFailure()
+    result = send_email(
+        settings(),
+        ["allowed@example.com"],
+        "subject",
+        "body",
+        smtp_factory=lambda *a, **k: fake,
+    )
+    assert result["subject"] == "subject"
+    assert any(call[0] == "send" for call in fake.calls)
+
+
 def test_allowlist_exact_regex_fullmatch_and_atomic_refusal():
     fake = FakeSMTP()
     send_email(

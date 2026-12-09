@@ -31,6 +31,8 @@ def send_email(
         raise ToolError("to must contain at least one recipient.")
     if not subject or len(subject) > 500:
         raise ToolError("subject must be non-empty and at most 500 characters.")
+    if "\r" in subject or "\n" in subject:
+        raise ToolError("subject must not contain line breaks.")
     if len(body) > 100000:
         raise ToolError("body must be at most 100000 characters.")
     all_addresses = to + cc + bcc
@@ -82,7 +84,8 @@ def send_email(
             client.ehlo()
         client.login(settings.smtp_username, settings.smtp_password)
         client.send_message(message, from_addr=settings.smtp_from, to_addrs=all_addresses)
-        client.quit()
+        with contextlib.suppress(Exception):
+            client.quit()
     except (smtplib.SMTPException, OSError) as exc:
         if client is not None:
             with contextlib.suppress(Exception):
