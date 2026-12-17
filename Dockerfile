@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM python:3.15-slim-bookworm AS builder
-COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/local/bin/python3
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
