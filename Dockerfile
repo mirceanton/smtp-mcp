@@ -8,7 +8,7 @@ COPY README.md ./
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
 FROM python:3.15-slim-bookworm AS runtime
-LABEL org.opencontainers.image.title="smtp-mcp" org.opencontainers.image.description="Send-only SMTP MCP server" org.opencontainers.image.source="https://github.com/mirceanton/smtp-mcp"
+LABEL org.opencontainers.image.title="smtp-mcp" org.opencontainers.image.description="Send-only SMTP and read-only IMAP MCP servers" org.opencontainers.image.source="https://github.com/mirceanton/smtp-mcp"
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=builder --chown=1000:1000 /app/.venv /app/.venv
